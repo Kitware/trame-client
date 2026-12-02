@@ -1,6 +1,7 @@
 import asyncio
 import time
 import uuid
+from urllib.parse import urlencode
 
 import pytest
 from playwright.sync_api import expect, sync_playwright
@@ -144,7 +145,10 @@ async def test_events_trigger_for_the_same_interactions(client_type, unused_tcp_
     server.start(port=unused_tcp_port, exec_mode="task")
     try:
         await server.ready
-        await asyncio.to_thread(run_interactions, f"http://127.0.0.1:{server.port}/")
+        # trame-server < 4.2 does not provide url_query_params (nor require a secret)
+        query = urlencode(getattr(server, "url_query_params", {}))
+        url = f"http://127.0.0.1:{server.port}/?{query}"
+        await asyncio.to_thread(run_interactions, url)
 
         for name in EVENT_NAMES:
             await wait_for_event(server, name)
