@@ -6,7 +6,7 @@ from trame_client.utils.testing import assert_snapshot_matches
 
 @pytest.mark.parametrize("server_path", ["examples/test/reactivity.py"])
 def test_reactivity(server, page, ref_dir):
-    url = f"http://127.0.0.1:{server.port}/"
+    url = server.url
     page.goto(url)
 
     assert_snapshot_matches(page, ref_dir, "simple_count_1")

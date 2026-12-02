@@ -6,7 +6,7 @@ from trame_client.utils.testing import assert_snapshot_matches
 
 @pytest.mark.parametrize("server_path", ["examples/test/react_reactivity.py"])
 def test_react_reactivity(server, page, ref_dir):
-    url = f"http://127.0.0.1:{server.port}/"
+    url = server.url
     page.goto(url)
 
     plus_button = page.locator(".plusButton")
@@ -34,7 +34,7 @@ def test_react_reactivity(server, page, ref_dir):
 
 @pytest.mark.parametrize("server_path", ["examples/test/react_if_for.py"])
 def test_react_if_for(server, page):
-    url = f"http://127.0.0.1:{server.port}/"
+    url = server.url
     page.goto(url)
 
     count_value = page.locator(".countValue")
@@ -74,7 +74,7 @@ def test_react_if_for(server, page):
 
 @pytest.mark.parametrize("server_path", ["examples/react/dynamic_template.py"])
 def test_react_dynamic_template(server, page):
-    url = f"http://127.0.0.1:{server.port}/"
+    url = server.url
     page.goto(url)
 
     static_div = page.locator(".staticDiv")

@@ -4,7 +4,7 @@ from playwright.sync_api import expect
 
 @pytest.mark.parametrize("server_path", ["examples/test/react_client_widgets.py"])
 def test_react_client_widgets(server, page):
-    url = f"http://127.0.0.1:{server.port}/"
+    url = server.url
     page.goto(url)
 
     mounted_count = page.locator(".mountedCount")

@@ -19,6 +19,7 @@ class TrameServerMonitor:
         self._log_path = log_path
         self._last_state = {}
         self.port = 0
+        self._url = None
         self.do_print_log_lines = do_print_log_lines
         self.update()
 
@@ -30,10 +31,21 @@ class TrameServerMonitor:
                     print(line)
                 if "SERVER_PORT:" in line:
                     self.port = int(line[13:])
+                if " - Local:" in line:
+                    self._url = line.split("Local:", 1)[1].strip()
                 if line[:7] == "STATE: ":
                     last_state_line = line
 
         self._last_state = json.loads(last_state_line[7:])
+
+    @property
+    def url(self):
+        """
+        URL to open the application, including the '?secret=...' parameter
+        required to connect (as printed by the server at startup).
+        """
+        self.update()
+        return self._url or f"http://127.0.0.1:{self.port}/"
 
     def get_state(self):
         self.update()

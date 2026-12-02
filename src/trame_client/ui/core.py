@@ -2,6 +2,8 @@ import os
 import shutil
 from pathlib import Path
 from typing import Callable
+from urllib.parse import urlencode
+
 from ..utils.formatter import to_pretty_html
 
 
@@ -55,11 +57,22 @@ def add_jupyter_css(*_):
 # -----------------------------------------------------------------------------
 
 
+def secret_url_query(server):
+    """
+    URL query fragment (``&secret=...``) providing the WebSocket secret so the
+    iframe client can authenticate. Requires trame-server providing
+    ``Server.url_query_params``, otherwise nothing is added.
+    """
+    params = getattr(server, "url_query_params", None)
+    return f"&{urlencode(params)}" if params else ""
+
+
 def iframe_url_builder_default(layout):
     base_url = layout.iframe_base_url
     server = layout.server
     src = (
         f"{base_url}:{server.port}/index.html?ui={layout.template_name}&reconnect=auto"
+        f"{secret_url_query(server)}"
     )
     elem_id = f"{server.name}_{layout._template_name}"
 
@@ -76,6 +89,7 @@ def iframe_url_builder_serverproxy(layout):
     server = layout.server
     src = (
         f"{base_url}/{server.port}/index.html?ui={layout.template_name}&reconnect=auto"
+        f"{secret_url_query(server)}"
     )
     elem_id = f"{server.name}_{layout._template_name}"
 
@@ -94,7 +108,7 @@ def iframe_url_builder_jupyter_extension(layout):
     server = layout.server
     url_base = f"{www_endpoint}/{server.client_type}/index.html"
     url_query = f"ui={layout.template_name}&server={server.name}&wsProxy&reconnect=auto"
-    src = f"{url_base}?{url_query}"
+    src = f"{url_base}?{url_query}{secret_url_query(server)}"
     elem_id = f"{server.name}_{layout._template_name}"
 
     # Check if server/kernel are collocated
@@ -106,7 +120,7 @@ def iframe_url_builder_jupyter_extension(layout):
         url_query = (
             f"ui={layout.template_name}&server={server.name}&wsProxy&reconnect=auto"
         )
-        src = f"{url_base}?{url_query}"
+        src = f"{url_base}?{url_query}{secret_url_query(server)}"
         if not server_www.exists():
             shutil.copytree(server._www, str(server_www.resolve()), dirs_exist_ok=True)
             for sub_path, src_dir in server.serve.items():
@@ -128,7 +142,7 @@ def iframe_url_builder_jupyter_hub(layout):
         f"{os.environ['JUPYTERHUB_SERVICE_PREFIX']}proxy/{server.port}/index.html"
     )
     url_query = f"ui={layout.template_name}&reconnect=auto"
-    src = f"{url_base}?{url_query}"
+    src = f"{url_base}?{url_query}{secret_url_query(server)}"
     elem_id = f"{server.name}_{layout._template_name}"
 
     return {
@@ -144,7 +158,7 @@ def iframe_url_builder_jupyter_hub_host(layout):
     server = layout.server
     url_base = f"{os.environ['JUPYTERHUB_SERVICE_PREFIX']}proxy/{host}:{server.port}/index.html"
     url_query = f"ui={layout.template_name}&reconnect=auto"
-    src = f"{url_base}?{url_query}"
+    src = f"{url_base}?{url_query}{secret_url_query(server)}"
     elem_id = f"{server.name}_{layout._template_name}"
 
     return {
@@ -163,7 +177,10 @@ def iframe_url_builder_google_colab(layout):
     if url_base.endswith("/"):
         url_base = url_base[:-1]
 
-    src = f"{url_base}/index.html?ui={layout.template_name}&reconnect=auto"
+    src = (
+        f"{url_base}/index.html?ui={layout.template_name}&reconnect=auto"
+        f"{secret_url_query(server)}"
+    )
     elem_id = f"{server.name}_{layout._template_name}"
 
     return {

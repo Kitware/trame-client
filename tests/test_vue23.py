@@ -9,7 +9,7 @@ from trame_client.utils.testing import assert_snapshot_matches
     ["examples/vue2/dynamic_template.py"],
 )
 def test_dynamic_template(server, page, ref_dir):
-    url = f"http://127.0.0.1:{server.port}/"
+    url = server.url
     page.goto(url)
 
     assert_snapshot_matches(page, ref_dir, "test_dynamic_template_initial")
@@ -40,7 +40,7 @@ def test_dynamic_template(server, page, ref_dir):
     ["examples/vue2/js_call.py", "examples/vue3/js_call.py"],
 )
 def test_js_call(server, page):
-    url = f"http://127.0.0.1:{server.port}/"
+    url = server.url
     page.goto(url)
 
     expect(page.locator(".jsAlert")).to_have_text("Alert")
