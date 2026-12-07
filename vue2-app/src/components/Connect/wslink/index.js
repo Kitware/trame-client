@@ -1,5 +1,5 @@
 import vtkURLExtract from '@kitware/vtk.js/Common/Core/URLExtract';
-import SmartConnect from 'wslink/src/SmartConnect';
+import SmartConnect from '@kitware/wslink/src/SmartConnect';
 import vtkWSLinkClient from '@kitware/vtk.js/IO/Core/WSLinkClient';
 
 import protocols from './protocols';
