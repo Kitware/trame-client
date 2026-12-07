@@ -13,7 +13,7 @@
     "core-js": "^3.49.0",
     "v-runtime-template": "^1.10.0",
     "vue": "^2.7.16",
-    "wslink": "^2.5.0"
+    "@kitware/wslink": "^2.6.1"
   },
   "devDependencies": {
     "@babel/core": "^7.24.4",
